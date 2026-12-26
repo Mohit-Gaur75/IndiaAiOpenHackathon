@@ -3,169 +3,304 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tomato Live — Order Dispatch & Live Tracking</title>
+  <title>Tomato Live — Real-Time Dispatch & Tracking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b0f17;
-      --card: #131a26;
-      --border: #232e42;
-      --text: #e6edf7;
-      --muted: #8b9bb4;
-      --accent: #ef4444;
-      --accent-hover: #dc2626;
-      --green: #22c55e;
+      --bg: #070a11;
+      --bg-elev: #0f1522;
+      --card: rgba(17, 24, 39, 0.78);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.25);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --tomato: #ff4757;
+      --tomato-dark: #e11d48;
+      --tomato-glow: rgba(255, 71, 87, 0.22);
+      --green: #10b981;
       --amber: #f59e0b;
       --blue: #3b82f6;
+      --purple: #8b5cf6;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 500px at 10% -10%, rgba(255, 71, 87, 0.12), transparent 60%),
+        radial-gradient(700px 450px at 95% 0%, rgba(59, 130, 246, 0.10), transparent 55%),
+        var(--bg);
       color: var(--text);
+      min-height: 100vh;
       line-height: 1.5;
-      padding: 24px;
+      padding: 24px 20px 48px;
     }
-    .container { max-width: 1120px; margin: 0 auto; }
+    .container { max-width: 1240px; margin: 0 auto; }
+
+    /* Header */
     header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 16px;
+      padding: 16px 20px;
       margin-bottom: 24px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-    h1 { font-size: 1.5rem; display: flex; align-items: center; gap: 10px; }
-    .badge {
-      font-size: 0.75rem;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: rgba(34, 197, 94, 0.15);
-      color: var(--green);
-      border: 1px solid rgba(34, 197, 94, 0.3);
-    }
-    .api-bar { display: flex; gap: 8px; align-items: center; }
-    input, button {
-      font-family: inherit;
-      font-size: 0.9rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      background: #0e1420;
-      color: var(--text);
-    }
-    input { min-width: 260px; }
-    button {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    button:hover { background: var(--accent-hover); }
-    button.secondary { background: #1e293b; border-color: var(--border); }
-    button.secondary:hover { background: #293548; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 20px;
-    }
-    .card {
       background: var(--card);
+      backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
+      border-radius: 16px;
     }
-    .card h2 { font-size: 1.05rem; margin-bottom: 12px; color: #f8fafc; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .stat {
-      display: flex;
-      justify-content: space-between;
-      padding: 8px 0;
-      border-bottom: 1px solid rgba(35, 46, 66, 0.6);
-      font-size: 0.9rem;
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 42px; height: 42px; border-radius: 12px;
+      display: grid; place-items: center; font-size: 1.35rem;
+      background: linear-gradient(135deg, var(--tomato), #ff6b81);
+      box-shadow: 0 8px 20px var(--tomato-glow);
     }
-    .stat span:first-child { color: var(--muted); }
+    .brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+    .brand p { font-size: 0.82rem; color: var(--muted); }
+
+    .badge {
+      font-size: 0.72rem; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(16, 185, 129, 0.12); color: var(--green);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+    .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse 1.8s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .api-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input, button {
+      font-family: inherit; font-size: 0.86rem; border-radius: 10px;
+      border: 1px solid var(--border-strong); padding: 9px 13px;
+      background: #0b101b; color: var(--text); outline: none; transition: all 0.15s ease;
+    }
+    input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); }
+    input#apiUrl { min-width: 285px; font-family: "JetBrains Mono", monospace; font-size: 0.8rem; }
+
+    button {
+      background: linear-gradient(135deg, var(--tomato), var(--tomato-dark));
+      border-color: transparent; color: #fff; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 16px var(--tomato-glow); }
+    button:active:not(:disabled) { transform: translateY(0); }
+    button.secondary { background: rgba(30, 41, 59, 0.85); border-color: var(--border-strong); color: #e2e8f0; }
+    button.secondary:hover:not(:disabled) { background: #293548; box-shadow: none; }
+    button:disabled { opacity: 0.38; cursor: not-allowed; }
+    .btn-link {
+      font-size: 0.84rem; font-weight: 500; color: #93c5fd; text-decoration: none;
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(59, 130, 246, 0.08); transition: all 0.15s;
+    }
+    .btn-link:hover { background: rgba(59, 130, 246, 0.16); }
+
+    /* Layout Grid */
+    .layout { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+    .stack { display: flex; flex-direction: column; gap: 20px; }
+
+    .card {
+      background: var(--card); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .card h2 { font-size: 0.98rem; font-weight: 600; color: #f8fafc; display: flex; align-items: center; gap: 8px; }
+    .sub { font-size: 0.78rem; color: var(--muted); }
+
+    /* Action Toolbar */
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .actions button { font-size: 0.82rem; padding: 8px 12px; }
+
+    /* Stepper */
+    .stepper {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+      margin-bottom: 18px; padding: 12px; border-radius: 12px;
+      background: rgba(9, 13, 22, 0.7); border: 1px solid var(--border);
+    }
+    .step { text-align: center; position: relative; }
+    .step-bar {
+      height: 5px; border-radius: 999px; background: #1e293b; margin-bottom: 6px; transition: background 0.3s;
+    }
+    .step.done .step-bar { background: var(--green); }
+    .step.active .step-bar { background: var(--tomato); box-shadow: 0 0 10px var(--tomato-glow); }
+    .step span { font-size: 0.7rem; font-weight: 600; color: var(--muted); letter-spacing: 0.03em; }
+    .step.done span { color: var(--green); }
+    .step.active span { color: #fff; }
+
+    /* KPI Grid */
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    @media (max-width: 640px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: rgba(9, 13, 22, 0.65); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px;
+    }
+    .kpi-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 2px; }
+    .kpi-val { font-size: 0.92rem; font-weight: 600; font-family: "JetBrains Mono", monospace; color: #f8fafc; }
+
+    /* Live SVG Map */
+    .map-box {
+      position: relative; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border); background: #080c15; height: 220px;
+    }
+    .map-box svg { width: 100%; height: 100%; display: block; }
+    .map-legend {
+      position: absolute; bottom: 10px; left: 10px; display: flex; gap: 12px;
+      background: rgba(7, 10, 17, 0.85); padding: 5px 10px; border-radius: 8px;
+      border: 1px solid var(--border); font-size: 0.72rem; color: var(--muted);
+    }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .swatch { width: 8px; height: 8px; border-radius: 50%; }
+
+    /* Logs & AI Support */
     .log {
-      background: #090d14;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.8rem;
-      max-height: 240px;
-      overflow-y: auto;
-      white-space: pre-wrap;
-      color: #cbd5e1;
+      background: #070a11; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; font-family: "JetBrains Mono", monospace; font-size: 0.78rem;
+      height: 230px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
     }
-    .status-pill {
-      display: inline-block;
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      background: rgba(59, 130, 246, 0.15);
-      color: var(--blue);
+    .log-entry {
+      padding: 6px 8px; border-radius: 8px; background: rgba(30, 41, 59, 0.35);
+      border-left: 3px solid var(--blue); color: #cbd5e1;
     }
-    a { color: #93c5fd; text-decoration: none; }
-    a:hover { text-decoration: underline; }
+    .log-entry.good { border-left-color: var(--green); }
+    .log-entry.warn { border-left-color: var(--amber); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      font-size: 0.75rem; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+      background: rgba(139, 92, 246, 0.12); color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.28);
+    }
+    .chip:hover { background: rgba(139, 92, 246, 0.22); }
+
+    .ai-box {
+      background: #070a11; border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; min-height: 150px; font-size: 0.86rem;
+    }
+    .ai-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .pill {
+      font-size: 0.72rem; font-family: "JetBrains Mono", monospace;
+      padding: 2px 8px; border-radius: 6px;
+      background: rgba(59, 130, 246, 0.14); color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+    .pill.delay { background: rgba(245, 158, 11, 0.14); color: #fcd34d; border-color: rgba(245, 158, 11, 0.3); }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <div>
-        <h1>🍅 Tomato Live <span id="healthBadge" class="badge">Checking API...</span></h1>
-        <p style="color: var(--muted); font-size: 0.88rem; margin-top: 4px;">
-          Order Dispatch, Rider GEO Tracking (SSE) & Grounded AI Support
-        </p>
+      <div class="brand">
+        <div class="logo">🍅</div>
+        <div>
+          <h1>Tomato Live <span id="healthBadge" class="badge"><span class="dot"></span>Connecting...</span></h1>
+          <p>Real-Time Order Dispatch · Redis GEO Tracking · Grounded AI Support</p>
+        </div>
       </div>
       <div class="api-bar">
         <input id="apiUrl" value="https://tomato-live-api-lime.vercel.app" aria-label="Backend API URL" />
         <button class="secondary" onclick="checkHealth()">Ping</button>
-        <a id="docsLink" href="https://tomato-live-api-lime.vercel.app/docs" target="_blank" style="font-size: 0.88rem; margin-left: 6px;">OpenAPI /docs ↗</a>
+        <a id="docsLink" class="btn-link" href="https://tomato-live-api-lime.vercel.app/docs" target="_blank">OpenAPI /docs ↗</a>
       </div>
     </header>
 
-    <div class="grid">
-      <div class="card">
-        <h2>1. Dispatch Control</h2>
-        <div class="row">
-          <button onclick="seedActors()">Seed Actors</button>
-          <button id="btnOrder" onclick="placeOrder()" disabled>Place Order</button>
-          <button id="btnPay" onclick="payOrder()" disabled>Pay (Webhook)</button>
-          <button id="btnReady" onclick="markReady()" disabled>Mark READY</button>
-          <button id="btnAccept" onclick="acceptOffer()" disabled>Rider Accept</button>
-          <button id="btnMove" onclick="moveRider()" disabled>Ping Rider GPS</button>
-          <button id="btnDeliver" onclick="deliverOrder()" disabled>Deliver</button>
+    <div class="layout">
+      <div class="stack">
+        <div class="card">
+          <div class="card-header">
+            <h2>⚡ Dispatch & Lifecycle Control</h2>
+            <span class="sub">Interactive end-to-end flow</span>
+          </div>
+
+          <div class="actions">
+            <button onclick="seedActors()">1. Seed Actors</button>
+            <button id="btnOrder" onclick="placeOrder()" disabled>2. Place Order</button>
+            <button id="btnPay" onclick="payOrder()" disabled>3. Pay Webhook</button>
+            <button id="btnReady" onclick="markReady()" disabled>4. Mark READY</button>
+            <button id="btnAccept" onclick="acceptOffer()" disabled>5. Rider Accept</button>
+            <button id="btnMove" class="secondary" onclick="moveRider()" disabled>Ping GPS</button>
+            <button id="btnDeliver" onclick="deliverOrder()" disabled>6. Deliver</button>
+          </div>
+
+          <div class="stepper" id="stepper">
+            <div class="step" data-step="PLACED"><div class="step-bar"></div><span>PLACED</span></div>
+            <div class="step" data-step="ACCEPTED"><div class="step-bar"></div><span>ACCEPTED</span></div>
+            <div class="step" data-step="READY"><div class="step-bar"></div><span>READY</span></div>
+            <div class="step" data-step="PICKED_UP"><div class="step-bar"></div><span>PICKED_UP</span></div>
+            <div class="step" data-step="DELIVERED"><div class="step-bar"></div><span>DELIVERED</span></div>
+          </div>
+
+          <div class="kpis">
+            <div class="kpi"><div class="kpi-label">Order ID</div><div class="kpi-val" id="orderId">—</div></div>
+            <div class="kpi"><div class="kpi-label">Status</div><div class="kpi-val" id="orderStatus">—</div></div>
+            <div class="kpi"><div class="kpi-label">Rider</div><div class="kpi-val" id="riderId">—</div></div>
+            <div class="kpi"><div class="kpi-label">Live ETA</div><div class="kpi-val" id="etaVal">—</div></div>
+          </div>
+
+          <div class="map-box">
+            <svg viewBox="0 0 600 220" preserveAspectRatio="none">
+              <defs>
+                <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+                  <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(148,163,184,0.08)" stroke-width="1" />
+                </pattern>
+              </defs>
+              <rect width="600" height="220" fill="url(#grid)" />
+              <line id="routeLine" x1="120" y1="150" x2="480" y2="65" stroke="rgba(59,130,246,0.35)" stroke-width="2" stroke-dasharray="5 5" />
+              <circle cx="120" cy="150" r="9" fill="#f59e0b" />
+              <text x="120" y="176" text-anchor="middle" fill="#cbd5e1" font-size="11" font-family="Inter">Restaurant</text>
+              <circle cx="480" cy="65" r="9" fill="#10b981" />
+              <text x="480" y="48" text-anchor="middle" fill="#cbd5e1" font-size="11" font-family="Inter">Customer</text>
+              <g id="riderPin" transform="translate(80, 175)">
+                <circle r="14" fill="rgba(255,71,87,0.22)" />
+                <circle r="7" fill="#ff4757" stroke="#fff" stroke-width="2" />
+              </g>
+            </svg>
+            <div class="map-legend">
+              <div class="legend-item"><span class="swatch" style="background:#f59e0b"></span>Pickup</div>
+              <div class="legend-item"><span class="swatch" style="background:#ff4757"></span>Rider GPS</div>
+              <div class="legend-item"><span class="swatch" style="background:#10b981"></span>Dropoff</div>
+            </div>
+          </div>
         </div>
-        <div class="stat"><span>Order ID</span><span id="orderId">—</span></div>
-        <div class="stat"><span>Status</span><span id="orderStatus" class="status-pill">—</span></div>
-        <div class="stat"><span>Assigned Rider</span><span id="riderId">—</span></div>
-        <div class="stat"><span>Live ETA</span><span id="etaVal">—</span></div>
       </div>
 
-      <div class="card">
-        <h2>2. Live SSE Tracking Stream</h2>
-        <div id="sseLog" class="log">Waiting for order...</div>
-      </div>
-
-      <div class="card">
-        <h2>3. Grounded AI Support</h2>
-        <div class="row">
-          <input id="supportQ" value="Where is my order and why is it late?" style="flex: 1; min-width: 180px;" />
-          <button id="btnAsk" onclick="askSupport()" disabled>Ask AI</button>
+      <div class="stack">
+        <div class="card">
+          <div class="card-header">
+            <h2>📡 Live SSE Tracking Feed</h2>
+            <span class="sub">GET /api/orders/:id/track</span>
+          </div>
+          <div id="sseLog" class="log">
+            <div class="log-entry">Click "1. Seed Actors" to begin a live order simulation.</div>
+          </div>
         </div>
-        <div id="supportOut" class="log">Place an order to ask AI support...</div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>🤖 Grounded AI Support</h2>
+            <span class="sub">POST /api/support/ask</span>
+          </div>
+          <div class="chips">
+            <span class="chip" onclick="setQ('Where is my order?')">Where is my order?</span>
+            <span class="chip" onclick="setQ('Why is it late?')">Why is it late?</span>
+          </div>
+          <div style="display:flex; gap:8px; margin-bottom:12px;">
+            <input id="supportQ" value="Where is my order and why is it late?" style="flex:1;" />
+            <button id="btnAsk" onclick="askSupport()" disabled>Ask AI</button>
+          </div>
+          <div id="supportOut" class="ai-box">
+            <span style="color:var(--muted);">Place an order to query grounded AI support with live tool calls.</span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    const state = { actors: null, order: null, offerId: null, es: null, lat: 12.9716, lng: 77.5946 };
+    const STEPS = ["PLACED", "ACCEPTED", "READY", "PICKED_UP", "DELIVERED"];
+    const state = { actors: null, order: null, assignedRider: null, es: null, lat: 12.9716, lng: 77.5946, stepIdx: 0 };
 
     function base() {
       const u = document.getElementById("apiUrl").value.replace(/\/+$/, "");
@@ -173,9 +308,31 @@
       return u;
     }
 
-    function logSSE(msg) {
+    function logSSE(msg, tone = "") {
       const el = document.getElementById("sseLog");
-      el.textContent = `[${new Date().toLocaleTimeString()}] ${msg}\n` + el.textContent;
+      const div = document.createElement("div");
+      div.className = `log-entry ${tone}`;
+      div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+      el.prepend(div);
+    }
+
+    function setQ(q) { document.getElementById("supportQ").value = q; }
+
+    function updateStepper(status) {
+      const idx = STEPS.indexOf(status);
+      document.querySelectorAll("#stepper .step").forEach((el, i) => {
+        el.classList.remove("done", "active");
+        if (i < idx) el.classList.add("done");
+        else if (i === idx) el.classList.add("active");
+      });
+    }
+
+    function moveMapPin(lat, lng) {
+      // Map [12.968..12.988, 77.590..77.612] onto SVG [80..480, 175..65]
+      const t = Math.min(1, Math.max(0, (lat - 12.9716) / (12.985 - 12.9716)));
+      const x = 100 + t * 380;
+      const y = 165 - t * 100;
+      document.getElementById("riderPin").setAttribute("transform", `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
     }
 
     async function checkHealth() {
@@ -183,15 +340,15 @@
       try {
         const r = await fetch(`${base()}/health`);
         if (r.ok) {
-          badge.textContent = "API Online";
-          badge.style.color = "#22c55e";
+          badge.innerHTML = `<span class="dot"></span>API Online`;
+          badge.style.color = "#10b981";
         } else {
-          badge.textContent = `HTTP ${r.status}`;
+          badge.innerHTML = `<span class="dot"></span>HTTP ${r.status}`;
           badge.style.color = "#f59e0b";
         }
-      } catch (e) {
-        badge.textContent = "API Unreachable";
-        badge.style.color = "#ef4444";
+      } catch {
+        badge.innerHTML = `<span class="dot"></span>Unreachable`;
+        badge.style.color = "#ff4757";
       }
     }
 
@@ -203,7 +360,7 @@
       });
       state.actors = await r.json();
       document.getElementById("btnOrder").disabled = false;
-      logSSE(`Seeded 2 riders, 1 restaurant, 1 customer.`);
+      logSSE("Seeded 2 riders (capacity 2), 1 restaurant, 1 customer.", "good");
     }
 
     async function placeOrder() {
@@ -223,6 +380,7 @@
       document.getElementById("btnPay").disabled = false;
       document.getElementById("btnAsk").disabled = false;
       subscribeSSE(state.order.id, cust.token);
+      logSSE(`Order ${state.order.id.slice(0, 8)} placed (total ₹${state.order.total}).`, "good");
     }
 
     async function hmacSha256Hex(secret, message) {
@@ -242,7 +400,9 @@
         body: payload
       });
       const data = await r.json();
-      logSSE(`Payment webhook: ${data.status} -> ${data.order_status}`);
+      updateStepper(data.order_status);
+      document.getElementById("orderStatus").textContent = data.order_status;
+      logSSE(`Signed webhook verified -> ${data.order_status}.`, "good");
       document.getElementById("btnReady").disabled = false;
     }
 
@@ -254,6 +414,7 @@
         body: JSON.stringify({ status: "READY" })
       });
       updateUI(await r.json());
+      logSSE("Order READY -> queued for nearest-rider dispatch.", "good");
       document.getElementById("btnAccept").disabled = false;
     }
 
@@ -269,25 +430,27 @@
           });
           if (acc.ok) {
             state.assignedRider = rider;
-            document.getElementById("riderId").textContent = rider.id.slice(0, 8) + "...";
+            document.getElementById("riderId").textContent = rider.id.slice(0, 8) + "…";
             document.getElementById("btnMove").disabled = false;
             document.getElementById("btnDeliver").disabled = false;
-            logSSE(`Rider ${rider.id.slice(0, 8)} accepted offer ${off.offer_id.slice(0, 8)}`);
+            logSSE(`Rider ${rider.id.slice(0, 8)} claimed offer ${off.offer_id.slice(0, 8)}.`, "good");
             return;
           }
         }
       }
-      logSSE("No pending offer yet, click Rider Accept again in 1s.");
+      logSSE("Offer still dispatching — click Rider Accept again in 1s.", "warn");
     }
 
     async function moveRider() {
-      state.lat += 0.002;
-      state.lng += 0.002;
+      state.lat = Math.min(12.985, state.lat + 0.0025);
+      state.lng = Math.min(77.610, state.lng + 0.0025);
       await fetch(`${base()}/api/riders/${state.assignedRider.id}/location`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${state.assignedRider.token}` },
         body: JSON.stringify({ lat: state.lat, lng: state.lng })
       });
+      moveMapPin(state.lat, state.lng);
+      logSSE(`GPS ping (${state.lat.toFixed(4)}, ${state.lng.toFixed(4)}) sent.`);
     }
 
     async function deliverOrder() {
@@ -295,6 +458,8 @@
       await fetch(`${base()}/api/orders/${state.order.id}/status`, { method: "POST", headers: h, body: JSON.stringify({ status: "PICKED_UP" }) });
       const r = await fetch(`${base()}/api/orders/${state.order.id}/status`, { method: "POST", headers: h, body: JSON.stringify({ status: "DELIVERED" }) });
       updateUI(await r.json());
+      moveMapPin(12.985, 77.610);
+      logSSE("Order PICKED_UP -> DELIVERED!", "good");
     }
 
     function subscribeSSE(orderId, token) {
@@ -304,7 +469,9 @@
         const d = JSON.parse(ev.data);
         document.getElementById("orderStatus").textContent = d.status;
         document.getElementById("etaVal").textContent = d.eta_seconds != null ? `${d.eta_seconds}s` : "—";
-        logSSE(`${d.event}: status=${d.status}, eta=${d.eta_seconds}s`);
+        updateStepper(d.status);
+        if (d.rider_location) moveMapPin(d.rider_location.lat, d.rider_location.lng);
+        logSSE(`SSE [${d.event}] status=${d.status} eta=${d.eta_seconds}s`);
       };
       state.es.addEventListener("snapshot", handle);
       state.es.addEventListener("update", handle);
@@ -319,13 +486,21 @@
         body: JSON.stringify({ order_id: state.order.id, question: q })
       });
       const data = await r.json();
-      document.getElementById("supportOut").textContent = JSON.stringify(data, null, 2);
+      const tools = (data.tools_used || []).map(t => `<span class="pill">${t}</span>`).join("");
+      document.getElementById("supportOut").innerHTML = `
+        <div style="color:#f8fafc; margin-bottom:8px;">${data.answer}</div>
+        <div class="ai-meta">
+          <span class="pill delay">delay: ${data.delay_classification}</span>
+          ${tools}
+        </div>
+      `;
     }
 
     function updateUI(order) {
-      document.getElementById("orderId").textContent = order.id.slice(0, 12) + "...";
+      document.getElementById("orderId").textContent = order.id.slice(0, 8) + "…";
       document.getElementById("orderStatus").textContent = order.status;
       document.getElementById("etaVal").textContent = order.eta_seconds != null ? `${order.eta_seconds}s` : "—";
+      updateStepper(order.status);
     }
 
     checkHealth();
