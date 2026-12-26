@@ -86,6 +86,17 @@ async def unhandled_error_handler(request: Request, exc: Exception):
     )
 
 
+@app.get("/", tags=["Health"])
+async def root():
+    return {
+        "service": settings.APP_NAME,
+        "status": "ok",
+        "docs": "/docs",
+        "health": "/health",
+        "frontend": "https://tomato-live-ui.netlify.app",
+    }
+
+
 @app.get("/health", tags=["Health"])
 async def health():
     redis = await get_redis()
