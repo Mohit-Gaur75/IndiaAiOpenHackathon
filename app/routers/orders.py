@@ -8,6 +8,7 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth import AppError, CurrentUser, get_current_user, require_roles
+from app.config import settings
 from app.database import get_db
 from app.eta import estimate_eta_seconds
 from app.models import (
@@ -303,6 +304,9 @@ async def update_order_status(
             }
         )
         await redis.lpush("dispatch:queue", job)
+        if not settings.RUN_EMBEDDED_WORKER:
+            from app.workers.dispatch_worker import dispatch_order_job
+            asyncio.create_task(dispatch_order_job(order.id))
 
     await publish_order_tracking(order, rider_lat=rider_lat, rider_lng=rider_lng, event="status_changed")
     return serialize_order(order)

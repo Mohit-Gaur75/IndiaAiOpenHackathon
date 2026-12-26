@@ -1,3 +1,4 @@
+import os
 from collections.abc import AsyncGenerator
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
@@ -5,6 +6,8 @@ from app.config import settings
 
 
 def _normalize_db_url(url: str) -> str:
+    if os.environ.get("VERCEL") and url.startswith("sqlite") and "./" in url:
+        return "sqlite+aiosqlite:////tmp/tomato_live.db"
     if url.startswith("postgres://"):
         return url.replace("postgres://", "postgresql+asyncpg://", 1)
     if url.startswith("postgresql://"):
