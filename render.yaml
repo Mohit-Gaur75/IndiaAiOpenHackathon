@@ -26,6 +26,12 @@ services:
       - key: RATE_LIMIT_RPM
         value: "1200"
 
+  - type: web
+    name: tomato-live-web
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: ./frontend
+
 databases:
   - name: tomato-live-db
     plan: free

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tomato Live — Dispatch & Live Tracking Console</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --border: #243044;
+      --text: #e6edf6;
+      --muted: #8b9bb4;
+      --accent: #ef4444;
+      --accent-hover: #dc2626;
+      --green: #22c55e;
+      --blue: #3b82f6;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: #0f1520;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+    .api-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    input, select, button {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      background: #0b0f17;
+      color: var(--text);
+    }
+    input { min-width: 240px; }
+    button {
+      background: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: #1e293b; border-color: var(--border); }
+    button.secondary:hover { background: #293548; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    main {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    h2 { margin: 0; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #1e293b;
+    }
+    .pill.PLACED { color: var(--amber); }
+    .pill.ACCEPTED { color: var(--blue); }
+    .pill.READY { color: #a855f7; }
+    .pill.PICKED_UP { color: #06b6d4; }
+    .pill.DELIVERED { color: var(--green); }
+    pre, .log {
+      background: #080b11;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 12px;
+      overflow-x: auto;
+      max-height: 220px;
+      margin: 0;
+      white-space: pre-wrap;
+    }
+    .kv { display: grid; grid-template-columns: 120px 1fr; gap: 6px; font-size: 13px; }
+    .kv span:first-child { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="dot"></span> Tomato Live · Dispatch &amp; Tracking</div>
+    <div class="api-bar">
+      <label for="apiUrl" style="font-size:13px;color:var(--muted)">API:</label>
+      <input id="apiUrl" type="text" />
+      <button class="secondary" onclick="checkHealth()">Health</button>
+      <a id="docsLink" href="#" target="_blank" style="color:var(--blue);font-size:13px;text-decoration:none;">/docs ↗</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1. Seed Actors &amp; Place Order</h2>
+      <div class="row">
+        <button onclick="seedActors()">Seed Actors (2 Riders, 1 Rest, 1 Cust)</button>
+        <button onclick="placeOrder()" id="btnOrder" disabled>Place Order ($250)</button>
+      </div>
+      <div class="kv">
+        <span>Customer ID</span><span id="custId">—</span>
+        <span>Restaurant ID</span><span id="restId">—</span>
+        <span>Order ID</span><span id="orderId">—</span>
+        <span>Status</span><span id="orderStatus">—</span>
+      </div>
+      <div class="row">
+        <button class="secondary" onclick="payOrder()" id="btnPay" disabled>Simulate Payment Webhook</button>
+        <button class="secondary" onclick="markStatus('READY')" id="btnReady" disabled>Restaurant: Mark READY</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Rider Dispatch &amp; Movement</h2>
+      <div class="row">
+        <button onclick="pollOffers()" id="btnOffers" disabled>Poll Rider Offers</button>
+        <button onclick="acceptOffer()" id="btnAccept" disabled>Accept Offer</button>
+      </div>
+      <div class="row">
+        <button class="secondary" onclick="moveRider()" id="btnMove" disabled>Ping Rider Location (+Move)</button>
+        <button class="secondary" onclick="markStatus('PICKED_UP', true)" id="btnPickup" disabled>Picked Up</button>
+        <button class="secondary" onclick="markStatus('DELIVERED', true)" id="btnDeliver" disabled>Delivered</button>
+      </div>
+      <div class="kv">
+        <span>Assigned Rider</span><span id="riderId">—</span>
+        <span>Pending Offer</span><span id="offerId">—</span>
+        <span>Rider Coords</span><span id="riderCoords">12.9716, 77.5946</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. Live SSE Tracking &amp; ETA</h2>
+      <div class="row">
+        <button onclick="startSSE()" id="btnSSE" disabled>Subscribe SSE Track</button>
+        <span id="etaBadge" class="pill">ETA: —</span>
+      </div>
+      <pre id="sseLog">Waiting for SSE subscription...</pre>
+    </section>
+
+    <section class="card">
+      <h2>4. Grounded AI Support</h2>
+      <div class="row">
+        <input id="question" type="text" value="Where is my order and why is it late?" style="flex:1;min-width:180px;" />
+        <button onclick="askSupport()" id="btnAsk" disabled>Ask</button>
+      </div>
+      <pre id="supportOut">Place an order to query AI support...</pre>
+    </section>
+  </main>
+
+  <script>
+    const defaultApi = location.hostname === 'localhost' || location.hostname === '127.0.0.1'
+      ? 'http://localhost:8000'
+      : 'https://tomato-live-api.onrender.com';
+    const apiInput = document.getElementById('apiUrl');
+    apiInput.value = defaultApi;
+    document.getElementById('docsLink').href = defaultApi + '/docs';
+    apiInput.addEventListener('input', () => {
+      document.getElementById('docsLink').href = apiInput.value.replace(/\/$/, '') + '/docs';
+    });
+
+    const state = {
+      actors: null,
+      order: null,
+      offer: null,
+      lat: 12.9716,
+      lng: 77.5946,
+      sse: null,
+    };
+
+    const api = () => apiInput.value.replace(/\/$/, '');
+
+    async function checkHealth() {
+      const res = await fetch(api() + '/health');
+      alert(JSON.stringify(await res.json()));
+    }
+
+    async function seedActors() {
+      const res = await fetch(api() + '/api/eval/actors', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          riders: 2, restaurants: 1, customers: 1,
+          near: { lat: 12.9716, lng: 77.5946 }, rider_capacity: 2
+        })
+      });
+      state.actors = await res.json();
+      document.getElementById('custId').textContent = state.actors.customers[0].id.slice(0, 12) + '…';
+      document.getElementById('restId').textContent = state.actors.restaurants[0].id.slice(0, 12) + '…';
+      document.getElementById('btnOrder').disabled = false;
+      document.getElementById('btnOffers').disabled = false;
+      document.getElementById('btnMove').disabled = false;
+    }
+
+    async function placeOrder() {
+      const cust = state.actors.customers[0];
+      const rest = state.actors.restaurants[0];
+      const res = await fetch(api() + '/api/orders', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + cust.token,
+          'Idempotency-Key': 'web-' + Date.now()
+        },
+        body: JSON.stringify({
+          restaurant_id: rest.id,
+          total: 250,
+          dropoff_lat: 12.985,
+          dropoff_lng: 77.605
+        })
+      });
+      state.order = await res.json();
+      updateOrderUI();
+      ['btnPay', 'btnReady', 'btnSSE', 'btnAsk'].forEach(id => document.getElementById(id).disabled = false);
+    }
+
+    function updateOrderUI() {
+      if (!state.order) return;
+      document.getElementById('orderId').textContent = state.order.id.slice(0, 12) + '…';
+      document.getElementById('orderStatus').innerHTML = `<span class="pill ${state.order.status}">${state.order.status}</span>`;
+      if (state.order.eta_seconds != null) {
+        document.getElementById('etaBadge').textContent = `ETA: ${state.order.eta_seconds}s`;
+      }
+    }
+
+    async function hmacSha256Hex(secret, message) {
+      const enc = new TextEncoder();
+      const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+      const sig = await crypto.subtle.sign('HMAC', key, enc.encode(message));
+      return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function payOrder() {
+      const bodyObj = { id: 'evt_web_' + Date.now(), type: 'payment.succeeded', data: { order_id: state.order.id, amount: 250 } };
+      const raw = JSON.stringify(bodyObj);
+      const t = Math.floor(Date.now() / 1000);
+      const v1 = await hmacSha256Hex('whsec_aiopen_r2_test', `${t}.${raw}`);
+      const res = await fetch(api() + '/api/payments/webhook', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Signature': `t=${t},v1=${v1}` },
+        body: raw
+      });
+      const data = await res.json();
+      if (data.order_status) {
+        state.order.status = data.order_status;
+        updateOrderUI();
+      }
+    }
+
+    async function markStatus(status, asRider = false) {
+      const token = asRider
+        ? state.actors.riders.find(r => r.id === state.order.rider_id).token
+        : state.actors.restaurants[0].token;
+      const res = await fetch(`${api()}/api/orders/${state.order.id}/status`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ status })
+      });
+      state.order = await res.json();
+      updateOrderUI();
+    }
+
+    async function pollOffers() {
+      for (const r of state.actors.riders) {
+        const res = await fetch(`${api()}/api/riders/${r.id}/offers`, {
+          headers: { 'Authorization': 'Bearer ' + r.token }
+        });
+        const data = await res.json();
+        if (data.offers && data.offers.length > 0) {
+          state.offer = { rider: r, offer_id: data.offers[0].offer_id, order_id: data.offers[0].order_id };
+          document.getElementById('offerId').textContent = state.offer.offer_id.slice(0, 12) + '…';
+          document.getElementById('btnAccept').disabled = false;
+          return;
+        }
+      }
+      alert('No pending offers yet (make sure order is READY).');
+    }
+
+    async function acceptOffer() {
+      const { rider, offer_id } = state.offer;
+      const res = await fetch(`${api()}/api/riders/${rider.id}/offers/${offer_id}/accept`, {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + rider.token }
+      });
+      const data = await res.json();
+      if (data.rider_id) {
+        state.order.rider_id = data.rider_id;
+        document.getElementById('riderId').textContent = data.rider_id.slice(0, 12) + '…';
+        document.getElementById('btnPickup').disabled = false;
+        document.getElementById('btnDeliver').disabled = false;
+      }
+    }
+
+    async function moveRider() {
+      const rider = state.actors.riders.find(r => r.id === state.order?.rider_id) || state.actors.riders[0];
+      state.lat += 0.0012;
+      state.lng += 0.0012;
+      await fetch(`${api()}/api/riders/${rider.id}/location`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + rider.token },
+        body: JSON.stringify({ lat: state.lat, lng: state.lng })
+      });
+      document.getElementById('riderCoords').textContent = `${state.lat.toFixed(4)}, ${state.lng.toFixed(4)}`;
+    }
+
+    function startSSE() {
+      if (state.sse) state.sse.close();
+      const log = document.getElementById('sseLog');
+      log.textContent = '';
+      const cust = state.actors.customers[0];
+      const es = new EventSource(`${api()}/api/orders/${state.order.id}/track?token=${encodeURIComponent(cust.token)}`);
+      state.sse = es;
+      const onMsg = (e) => {
+        const d = JSON.parse(e.data);
+        log.textContent = `[${d.event}] status=${d.status} eta=${d.eta_seconds}s loc=${JSON.stringify(d.rider_location)}\n` + log.textContent;
+        if (d.eta_seconds != null) document.getElementById('etaBadge').textContent = `ETA: ${d.eta_seconds}s`;
+        if (d.status) { state.order.status = d.status; updateOrderUI(); }
+      };
+      es.addEventListener('snapshot', onMsg);
+      es.addEventListener('update', onMsg);
+    }
+
+    async function askSupport() {
+      const cust = state.actors.customers[0];
+      const res = await fetch(api() + '/api/support/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cust.token },
+        body: JSON.stringify({ order_id: state.order.id, question: document.getElementById('question').value })
+      });
+      document.getElementById('supportOut').textContent = JSON.stringify(await res.json(), null, 2);
+    }
+  </script>
+</body>
+</html>
