@@ -38,7 +38,7 @@ async def seed_eval_actors(
         db.add(
             User(
                 id=uid,
-                email=f"eval_rider_{rid[:8]}@tomato.local",
+                email=f"eval_rider_{rid}@tomato.local",
                 name=f"Eval Rider {i + 1}",
                 role=UserRole.RIDER,
                 password_hash=hash_password("evalpass"),
@@ -74,7 +74,7 @@ async def seed_eval_actors(
         db.add(
             User(
                 id=uid,
-                email=f"eval_rest_{rest_id[:8]}@tomato.local",
+                email=f"eval_rest_{rest_id}@tomato.local",
                 name=f"Eval Restaurant {i + 1}",
                 role=UserRole.RESTAURANT,
                 password_hash=hash_password("evalpass"),
@@ -97,7 +97,7 @@ async def seed_eval_actors(
         db.add(
             User(
                 id=uid,
-                email=f"eval_cust_{uid[:8]}@tomato.local",
+                email=f"eval_cust_{uid}@tomato.local",
                 name=f"Eval Customer {i + 1}",
                 role=UserRole.CUSTOMER,
                 password_hash=hash_password("evalpass"),

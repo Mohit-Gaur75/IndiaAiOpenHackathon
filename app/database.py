@@ -4,7 +4,16 @@ from sqlalchemy.orm import DeclarativeBase
 from app.config import settings
 
 
+def _normalize_db_url(url: str) -> str:
+    if url.startswith("postgres://"):
+        return url.replace("postgres://", "postgresql+asyncpg://", 1)
+    if url.startswith("postgresql://"):
+        return url.replace("postgresql://", "postgresql+asyncpg://", 1)
+    return url
+
+
 def _make_engine(url: str):
+    url = _normalize_db_url(url)
     kwargs: dict = {"echo": False, "future": True}
     if url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False}
